@@ -36,14 +36,12 @@ export function VideoBackground({ src }: { src: string }) {
         
         targetTime = scrollFraction * video.duration;
 
-        // Apply a highly dampened lerp (linear interpolation) for a luxurious, fluid feel
-        smoothTime += (targetTime - smoothTime) * 0.08;
+        // Tighter lerp to follow the scroll more closely but remain smooth
+        smoothTime += (targetTime - smoothTime) * 0.15;
 
-        // Only commit to updating the actual video element if it's not currently locked up 
-        // seeking, and if there is a noticeable delta. This prevents browser decoder choking
-        // while still giving a butter-smooth visual update.
+        // More granular update threshold
         const diff = Math.abs(smoothTime - video.currentTime);
-        if (!video.seeking && diff > 0.03) {
+        if (!video.seeking && diff > 0.015) {
           video.currentTime = smoothTime;
         }
       }

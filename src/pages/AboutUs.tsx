@@ -18,17 +18,36 @@ export default function AboutUs() {
         const scrollAmount = slider.scrollWidth - window.innerWidth;
         
         if (scrollAmount > 0) {
-          gsap.to(slider, {
-            x: -scrollAmount,
-            ease: "none",
+          const tl = gsap.timeline({
             scrollTrigger: {
               trigger: container,
               start: "top top",
-              end: `+=${scrollAmount}`,
+              end: `+=${scrollAmount * 1.5}`, // 1.5x gives it a more luxurious, slow scroll feel
               pin: true,
-              scrub: 1,
+              scrub: 1.2,
               invalidateOnRefresh: true,
             }
+          });
+
+          // Move the entire timeline track left
+          tl.to(slider, {
+            x: -scrollAmount,
+            ease: "none",
+          });
+
+          // Parallax the giant year background text to move slightly slower
+          const years = gsap.utils.toArray('.timeline-year-parallax');
+          years.forEach((year) => {
+             gsap.to(year as HTMLElement, {
+               x: 200, 
+               ease: "none",
+               scrollTrigger: {
+                 trigger: container,
+                 start: "top top",
+                 end: `+=${scrollAmount * 1.5}`,
+                 scrub: 1.2,
+               }
+             });
           });
         }
       }
@@ -57,28 +76,33 @@ export default function AboutUs() {
     <div className="w-full pointer-events-auto bg-transparent">
       
       {/* Hero + Horizontal timeline slider */}
-      <section ref={sliderContainerRef} className="w-full h-[120vh] flex flex-col justify-between pt-32 sm:pt-40 pb-5 overflow-hidden">
-        <div className="px-5 sm:px-8 max-w-7xl mx-auto w-full">
-          <h1 className="text-5xl sm:text-7xl font-bold text-white tracking-tight mb-8">
+      <section ref={sliderContainerRef} className="w-full h-screen flex flex-col pt-32 sm:pt-40 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-black/0 pointer-events-none z-0" />
+        
+        <div className="px-5 sm:px-8 max-w-7xl mx-auto w-full z-10 shrink-0">
+          <h1 className="text-5xl sm:text-7xl font-bold text-white tracking-tight mb-6 mt-8 sm:mt-12">
             Our Story.
           </h1>
           <p className="text-xl sm:text-2xl text-white/80 leading-relaxed max-w-3xl font-light">
-            We are a collective of financial innovators and engineers dedicated to a simple but profound mission: making premium banking accessible to everyone. This is the story of how Reve Banque began.
+            We are a collective of financial innovators and engineers dedicated to a simple but profound mission: making premium banking accessible to everyone.
           </p>
         </div>
 
-        <div className="w-full translate-y-12">
-          <div className="px-5 sm:px-8 max-w-7xl mx-auto w-full mb-12">
-            <h2 className="text-2xl font-bold text-white tracking-tight">The Timeline</h2>
-          </div>
-          
-          <div ref={sliderRef} className="flex gap-12 px-5 sm:px-8 pl-5 sm:pl-8 pr-[50vw]">
+        <div className="flex-1 flex items-center relative z-10 w-full overflow-hidden">
+          <div ref={sliderRef} className="flex gap-16 sm:gap-32 px-5 sm:px-8 pl-5 sm:pl-[10vw] pr-[50vw]">
             {timelineData.map((item, i) => (
-              <div key={i} className="flex flex-col min-w-[350px] w-[350px]">
-                <span className="text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white/40 to-white/10 mb-4">{item.year}</span>
-                <p className="text-white/90 font-medium text-lg border-t-2 border-white/50 pt-4">
-                  {item.text}
-                </p>
+              <div key={i} className="flex flex-col min-w-[320px] w-[320px] sm:min-w-[450px] sm:w-[450px] relative">
+                {/* Parallax background year */}
+                <span className="timeline-year-parallax absolute -top-16 sm:-top-24 left-0 text-[8rem] sm:text-[14rem] font-extrabold text-white/5 pointer-events-none tracking-tighter leading-none select-none">
+                  {item.year}
+                </span>
+                
+                <div className="relative z-10 border-t border-white/30 pt-6 mt-16 sm:mt-24">
+                  <h3 className="text-3xl font-bold text-white mb-4">{item.year}</h3>
+                  <p className="text-white/70 font-light text-lg sm:text-xl leading-relaxed">
+                    {item.text}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
